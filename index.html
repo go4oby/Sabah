@@ -15,8 +15,12 @@ canvas{width:100%;max-width:440px;border-radius:16px;box-shadow:0 10px 30px #000
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:440px}
 button,label{padding:13px;border:1px solid #e6cd9455;border-radius:12px;background:#1b231e;color:#e6cd94;font:inherit;font-size:15px;text-align:center;cursor:pointer}
 #sh{grid-column:1/3;background:#25D366;border:0;color:#fff;font-weight:600;font-size:17px}
-input[type=text]{width:100%;max-width:440px;padding:12px;border-radius:12px;border:1px solid #333;background:#1b231e;color:#fff;font:inherit;text-align:center}
+input[type=text],textarea{width:100%;max-width:440px;padding:12px;border-radius:12px;border:1px solid #333;background:#1b231e;color:#fff;font:inherit;font-size:16px;text-align:center}
+textarea{min-height:110px;resize:vertical;text-align:right;line-height:1.7}
 #st{font-size:13px;color:#888;min-height:18px}
+#addBox{display:none;flex-direction:column;gap:10px;width:100%;max-width:440px;padding:14px;border:1px solid #e6cd9455;border-radius:14px;background:#151c18}
+#addBox .t{color:#e6cd94;font-size:15px;text-align:center}
+#save{background:#e6cd94;color:#141c18;border:0;font-weight:600}
 </style>
 </head>
 <body>
@@ -30,11 +34,22 @@ input[type=text]{width:100%;max-width:440px;padding:12px;border-radius:12px;bord
   <button id="ad">إضافة دعاء</button>
   <label>صورة من المعرض<input id="pk" type="file" accept="image/*" hidden></label>
 </div>
+<div id="addBox">
+  <div class="t">إضافة دعاء إلى المكتبة</div>
+  <textarea id="dt" placeholder="اكتب الدعاء هنا..."></textarea>
+  <div class="grid">
+    <button id="save">حفظ</button>
+    <button id="cancel">إلغاء</button>
+  </div>
+</div>
 <script>
 // ========== EDIT HERE ==========
 const CONFIG = {
   name: "أبو محمد",
-  greeting: "صباح الخير",
+  greetingMorning: "صباح الخير",
+  greetingEvening: "مساء الخير",
+  morningFrom: 4,    // صباح الخير starts at 4:00 AM
+  eveningFrom: 15,   // مساء الخير starts at 3:00 PM
   unsplashKey: "LU83fgKb-WLj_IN7qTvUfofn_-TBlhiYgM7k7eKszsM",
   topics: ["roses","pink roses","white roses","flower garden","spring flowers","morning nature","sunrise landscape","green forest"]
 };
@@ -170,14 +185,32 @@ const LIBRARY = [
   "اللهم أجرني من النار",
   "سبحان الله العظيم وبحمده"
 ];
+
+// Evening wording for the morning-specific adhkar
+const EVENING = {
+  "أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير":
+    "أمسينا وأمسى الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير",
+  "اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور":
+    "اللهم بك أمسينا، وبك أصبحنا، وبك نحيا، وبك نموت، وإليك المصير",
+  "أصبحنا على فطرة الإسلام، وعلى كلمة الإخلاص، وعلى دين نبينا محمد ﷺ، وعلى ملة أبينا إبراهيم حنيفا مسلما":
+    "أمسينا على فطرة الإسلام، وعلى كلمة الإخلاص، وعلى دين نبينا محمد ﷺ، وعلى ملة أبينا إبراهيم حنيفا مسلما",
+  "اللهم ما أصبح بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر":
+    "اللهم ما أمسى بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر",
+  "اللهم إني أسألك خير هذا اليوم: فتحه ونصره ونوره وبركته وهداه":
+    "اللهم إني أسألك خير هذه الليلة: فتحها ونصرها ونورها وبركتها وهداها"
+};
 // ===============================
 
 const c=document.getElementById('c'),x=c.getContext('2d'),W=1080,H=1350,GOLD='#e6cd94';
 const st=document.getElementById('st');
-const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const dayNow=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const day=dayNow();
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let photo=null,name=ls.get('name')||CONFIG.name,duaa='';
 const nm=document.getElementById('nm');nm.value=name;
+
+function isEvening(){const h=new Date().getHours();return h>=CONFIG.eveningFrom||h<CONFIG.morningFrom}
+function shownDuaa(){return isEvening()&&EVENING[duaa]?EVENING[duaa]:duaa}
 
 // ---- duaa library: shuffled, no repeats until all are used ----
 function allDuaas(){return LIBRARY.concat(JSON.parse(ls.get('myDuaas')||'[]'))}
@@ -199,11 +232,21 @@ function nextDuaa(){
   if(q.pos>=q.order.length){q.order=shuffled(all.length);q.pos=0}
   saveQ(q);return all[q.order[q.pos]];
 }
-function addDuaa(){
-  const t=prompt('اكتب الدعاء:');if(!t||!t.trim())return;
-  const mine=JSON.parse(ls.get('myDuaas')||'[]');mine.push(t.trim());ls.set('myDuaas',JSON.stringify(mine));
-  duaa=t.trim();st.textContent='تمت إضافة الدعاء إلى المكتبة';draw();
-}
+
+// ---- add-duaa panel ----
+const box=document.getElementById('addBox'),dt=document.getElementById('dt');
+function openBox(){box.style.display='flex';dt.focus();box.scrollIntoView({behavior:'smooth',block:'center'})}
+function closeBox(){box.style.display='none';dt.value=''}
+document.getElementById('ad').onclick=()=>box.style.display==='flex'?closeBox():openBox();
+document.getElementById('cancel').onclick=closeBox;
+document.getElementById('save').onclick=()=>{
+  const t=dt.value.trim();
+  if(!t){st.textContent='اكتب الدعاء أولاً';dt.focus();return}
+  const mine=JSON.parse(ls.get('myDuaas')||'[]');mine.push(t);ls.set('myDuaas',JSON.stringify(mine));
+  duaa=t;closeBox();st.textContent='تمت إضافة الدعاء إلى المكتبة';draw();
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+dt.oninput=()=>{if(st.textContent==='اكتب الدعاء أولاً')st.textContent=''};
 
 // ---- photos ----
 function loadImg(s){return new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s})}
@@ -240,9 +283,9 @@ async function draw(){
   x.fillStyle='rgba(255,255,255,.9)';x.font='400 36px Cairo, sans-serif';
   x.fillText(new Date().toLocaleDateString('ar-SA-u-ca-gregory',{weekday:'long',day:'numeric',month:'long'}),W/2,115);
   x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=30;x.fillStyle='#fff';
-  x.font='700 165px "Aref Ruqaa", serif';x.fillText(CONFIG.greeting,W/2,300);x.shadowBlur=0;
+  x.font='700 165px "Aref Ruqaa", serif';x.fillText(isEvening()?CONFIG.greetingEvening:CONFIG.greetingMorning,W/2,300);x.shadowBlur=0;
   const nY=H-90,dY=nY-85;let size=56,L;
-  do{x.font='400 '+size+'px Amiri, serif';L=wrap(duaa,W-220);size-=4}while(L.length>5&&size>36);
+  do{x.font='400 '+size+'px Amiri, serif';L=wrap(shownDuaa(),W-220);size-=4}while(L.length>5&&size>36);
   const lh=(size+4)*1.65,y0=dY-70-(L.length-1)*lh;
   x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=10;
   L.forEach((l,i)=>x.fillText(l,W/2,y0+i*lh));x.shadowBlur=0;
@@ -255,14 +298,16 @@ async function draw(){
 // ---- buttons ----
 nm.oninput=()=>{name=nm.value||CONFIG.name;ls.set('name',name);draw()};
 document.getElementById('nd').onclick=()=>{duaa=nextDuaa();draw()};
-document.getElementById('ad').onclick=addDuaa;
 document.getElementById('np').onclick=newOnlinePhoto;
 document.getElementById('pk').onchange=async e=>{const f=e.target.files[0];if(!f)return;const i=await loadImg(URL.createObjectURL(f));if(i){photo=i;draw()}};
 document.getElementById('sh').onclick=()=>c.toBlob(async b=>{
-  const f=new File([b],'sabah-alkhair.jpg',{type:'image/jpeg'});
+  const f=new File([b],isEvening()?'masa-alkhair.jpg':'sabah-alkhair.jpg',{type:'image/jpeg'});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click()}
 },'image/jpeg',0.92);
+
+// refresh when returning to the app (new day → reload, otherwise redraw for greeting)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(dayNow()!==day)location.reload();else draw()});
 
 duaa=todaysDuaa(); draw(); todaysPhoto();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

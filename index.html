@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#141c18">
-<title>صباح الخير</title>
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Sabah</title>
+<link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
@@ -239,13 +241,11 @@ async function draw(){
   x.fillText(new Date().toLocaleDateString('ar-SA-u-ca-gregory',{weekday:'long',day:'numeric',month:'long'}),W/2,115);
   x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=30;x.fillStyle='#fff';
   x.font='700 165px "Aref Ruqaa", serif';x.fillText(CONFIG.greeting,W/2,300);x.shadowBlur=0;
-  // duaa, auto-sized
   const nY=H-90,dY=nY-85;let size=56,L;
   do{x.font='400 '+size+'px Amiri, serif';L=wrap(duaa,W-220);size-=4}while(L.length>5&&size>36);
   const lh=(size+4)*1.65,y0=dY-70-(L.length-1)*lh;
   x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=10;
   L.forEach((l,i)=>x.fillText(l,W/2,y0+i*lh));x.shadowBlur=0;
-  // gold divider + name
   x.strokeStyle=GOLD;x.lineWidth=2;x.beginPath();
   x.moveTo(W/2-150,dY);x.lineTo(W/2-22,dY);x.moveTo(W/2+22,dY);x.lineTo(W/2+150,dY);x.stroke();
   x.fillStyle=GOLD;x.beginPath();x.moveTo(W/2,dY-9);x.lineTo(W/2+9,dY);x.lineTo(W/2,dY+9);x.lineTo(W/2-9,dY);x.fill();
@@ -265,6 +265,7 @@ document.getElementById('sh').onclick=()=>c.toBlob(async b=>{
 },'image/jpeg',0.92);
 
 duaa=todaysDuaa(); draw(); todaysPhoto();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 </script>
 </body>
 </html>

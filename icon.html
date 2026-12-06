@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sabah Icon</title>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<style>
+body{background:#101512;color:#eee;font-family:sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px}
+canvas{width:256px;height:256px;border-radius:48px}
+a{padding:12px 20px;background:#e6cd94;color:#141c18;border-radius:10px;text-decoration:none;font-weight:bold}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<a id="d512" download="icon-512.png">Download icon-512.png</a>
+<a id="d192" download="icon-192.png">Download icon-192.png</a>
+<script>
+function drawIcon(cv,s){
+  cv.width=cv.height=s;const x=cv.getContext('2d'),k=s/512,G='#e6cd94';
+  const g=x.createRadialGradient(256*k,220*k,20*k,256*k,256*k,380*k);
+  g.addColorStop(0,'#4a2f38');g.addColorStop(1,'#141c18');x.fillStyle=g;x.fillRect(0,0,s,s);
+  x.strokeStyle=G;x.lineWidth=7*k;x.lineCap='round';
+  x.beginPath();x.arc(256*k,290*k,105*k,Math.PI,0);x.stroke();
+  for(let i=1;i<8;i++){const a=Math.PI+Math.PI*i/8;
+    x.beginPath();x.moveTo(256*k+Math.cos(a)*125*k,290*k+Math.sin(a)*125*k);
+    x.lineTo(256*k+Math.cos(a)*150*k,290*k+Math.sin(a)*150*k);x.stroke();}
+  x.beginPath();x.moveTo(120*k,290*k);x.lineTo(392*k,290*k);x.stroke();
+  x.fillStyle=G;x.textAlign='center';x.direction='rtl';
+  x.font='700 '+(92*k)+'px "Aref Ruqaa", serif';x.fillText('صباح',256*k,395*k);
+}
+document.fonts.load('700 92px "Aref Ruqaa"').then(()=>{
+  const big=document.getElementById('c');drawIcon(big,512);
+  document.getElementById('d512').href=big.toDataURL('image/png');
+  const small=document.createElement('canvas');drawIcon(small,192);
+  document.getElementById('d192').href=small.toDataURL('image/png');
+});
+</script>
+</body>
+</html>

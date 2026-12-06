@@ -1,15 +1,19 @@
 {
+  "id": "/Sabah/",
   "name": "Sabah",
   "short_name": "Sabah",
-  "start_url": "./",
-  "scope": "./",
+  "description": "صورة صباح الخير يومية مع دعاء واسمك، جاهزة للمشاركة على واتساب",
+  "start_url": "/Sabah/",
+  "scope": "/Sabah/",
   "display": "standalone",
+  "orientation": "portrait",
   "background_color": "#101512",
   "theme_color": "#141c18",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "/Sabah/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/Sabah/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/Sabah/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

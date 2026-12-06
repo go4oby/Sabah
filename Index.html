@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#141c18">
+<title>صباح الخير</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri&family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#101512;color:#eee;font-family:Cairo,sans-serif;display:flex;flex-direction:column;align-items:center;gap:12px;min-height:100vh}
+canvas{width:100%;max-width:440px;border-radius:16px;box-shadow:0 10px 30px #0008}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:440px}
+button,label{padding:13px;border:1px solid #e6cd9455;border-radius:12px;background:#1b231e;color:#e6cd94;font:inherit;font-size:15px;text-align:center;cursor:pointer}
+#sh{grid-column:1/3;background:#25D366;border:0;color:#fff;font-weight:600;font-size:17px}
+input[type=text]{width:100%;max-width:440px;padding:12px;border-radius:12px;border:1px solid #333;background:#1b231e;color:#fff;font:inherit;text-align:center}
+#st{font-size:13px;color:#888;min-height:18px}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1350"></canvas>
+<div id="st"></div>
+<input id="nm" type="text" placeholder="اسمك">
+<div class="grid">
+  <button id="sh">مشاركة عبر واتساب</button>
+  <button id="np">صورة أخرى</button>
+  <button id="nd">دعاء آخر</button>
+  <button id="ad">إضافة دعاء</button>
+  <label>صورة من المعرض<input id="pk" type="file" accept="image/*" hidden></label>
+</div>
+<script>
+// ========== EDIT HERE ==========
+const CONFIG = {
+  name: "أبو محمد",
+  greeting: "صباح الخير",
+  unsplashKey: "LU83fgKb-WLj_IN7qTvUfofn_-TBlhiYgM7k7eKszsM",
+  topics: ["roses","pink roses","white roses","flower garden","spring flowers","morning nature","sunrise landscape","green forest"]
+};
+
+// ========== DUAA LIBRARY (125) ==========
+const LIBRARY = [
+  // ===== من القرآن الكريم =====
+  "ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار",
+  "ربنا لا تزغ قلوبنا بعد إذ هديتنا وهب لنا من لدنك رحمة إنك أنت الوهاب",
+  "ربنا إننا آمنا فاغفر لنا ذنوبنا وقنا عذاب النار",
+  "رب هب لي من لدنك ذرية طيبة إنك سميع الدعاء",
+  "ربنا ظلمنا أنفسنا وإن لم تغفر لنا وترحمنا لنكونن من الخاسرين",
+  "ربنا أفرغ علينا صبرا وتوفنا مسلمين",
+  "رب اجعلني مقيم الصلاة ومن ذريتي ربنا وتقبل دعاء",
+  "ربنا اغفر لي ولوالدي وللمؤمنين يوم يقوم الحساب",
+  "رب أدخلني مدخل صدق وأخرجني مخرج صدق واجعل لي من لدنك سلطانا نصيرا",
+  "ربنا آتنا من لدنك رحمة وهيئ لنا من أمرنا رشدا",
+  "رب اشرح لي صدري ويسر لي أمري",
+  "رب زدني علما",
+  "لا إله إلا أنت سبحانك إني كنت من الظالمين",
+  "رب أعوذ بك من همزات الشياطين وأعوذ بك رب أن يحضرون",
+  "ربنا آمنا فاغفر لنا وارحمنا وأنت خير الراحمين",
+  "رب اغفر وارحم وأنت خير الراحمين",
+  "ربنا هب لنا من أزواجنا وذرياتنا قرة أعين واجعلنا للمتقين إماما",
+  "رب أوزعني أن أشكر نعمتك التي أنعمت علي وعلى والدي وأن أعمل صالحا ترضاه وأدخلني برحمتك في عبادك الصالحين",
+  "رب إني لما أنزلت إلي من خير فقير",
+  "رب ارحمهما كما ربياني صغيرا",
+  "ربنا تقبل منا إنك أنت السميع العليم",
+  "رب أنزلني منزلا مباركا وأنت خير المنزلين",
+  "فاطر السماوات والأرض أنت وليي في الدنيا والآخرة توفني مسلما وألحقني بالصالحين",
+  "رب هب لي حكما وألحقني بالصالحين",
+  "ربنا اغفر لنا ولإخواننا الذين سبقونا بالإيمان ولا تجعل في قلوبنا غلا للذين آمنوا ربنا إنك رءوف رحيم",
+  "ربنا أتمم لنا نورنا واغفر لنا إنك على كل شيء قدير",
+  "ربنا عليك توكلنا وإليك أنبنا وإليك المصير",
+  "ربنا لا تؤاخذنا إن نسينا أو أخطأنا",
+  "رب إني ظلمت نفسي فاغفر لي",
+  "حسبنا الله ونعم الوكيل",
+  "ربنا آمنا بما أنزلت واتبعنا الرسول فاكتبنا مع الشاهدين",
+  "ربنا ما خلقت هذا باطلا سبحانك فقنا عذاب النار",
+  "ربنا فاغفر لنا ذنوبنا وكفر عنا سيئاتنا وتوفنا مع الأبرار",
+  "ربنا وآتنا ما وعدتنا على رسلك ولا تخزنا يوم القيامة إنك لا تخلف الميعاد",
+  "ربنا ولا تحمل علينا إصرا كما حملته على الذين من قبلنا",
+  "ربنا ولا تحملنا ما لا طاقة لنا به واعف عنا واغفر لنا وارحمنا",
+  "ربنا لا تجعلنا مع القوم الظالمين",
+  "ربنا افتح بيننا وبين قومنا بالحق وأنت خير الفاتحين",
+  "رب إني أعوذ بك أن أسألك ما ليس لي به علم وإلا تغفر لي وترحمني أكن من الخاسرين",
+  "رب لا تذرني فردا وأنت خير الوارثين",
+  "أني مسني الضر وأنت أرحم الراحمين",
+  "رب نجني من القوم الظالمين",
+  "عسى ربي أن يهديني سواء السبيل",
+  "رب بما أنعمت علي فلن أكون ظهيرا للمجرمين",
+  "إنما أشكو بثي وحزني إلى الله",
+  "رب هب لي من الصالحين",
+  "ربنا اصرف عنا عذاب جهنم إن عذابها كان غراما",
+  "رب اجعل هذا البلد آمنا",
+  "وأفوض أمري إلى الله إن الله بصير بالعباد",
+  "ربنا وسعت كل شيء رحمة وعلما فاغفر للذين تابوا واتبعوا سبيلك وقهم عذاب الجحيم",
+  "ربنا لا تجعلنا فتنة للذين كفروا واغفر لنا ربنا إنك أنت العزيز الحكيم",
+  "رب ابن لي عندك بيتا في الجنة",
+  "إني توكلت على الله ربي وربكم",
+  "رب اغفر لي ولوالدي ولمن دخل بيتي مؤمنا وللمؤمنين والمؤمنات",
+  "حسبي الله عليه يتوكل المتوكلون",
+  // ===== من السنة النبوية =====
+  "أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير",
+  "اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور",
+  "رضيت بالله ربا، وبالإسلام دينا، وبمحمد ﷺ نبيا",
+  "بسم الله الذي لا يضر مع اسمه شيء في الأرض ولا في السماء وهو السميع العليم",
+  "يا حي يا قيوم برحمتك أستغيث، أصلح لي شأني كله، ولا تكلني إلى نفسي طرفة عين",
+  "اللهم إني أسألك علما نافعا، ورزقا طيبا، وعملا متقبلا",
+  "حسبي الله لا إله إلا هو عليه توكلت وهو رب العرش العظيم",
+  "اللهم عافني في بدني، اللهم عافني في سمعي، اللهم عافني في بصري، لا إله إلا أنت",
+  "اللهم إني أسألك العفو والعافية في الدنيا والآخرة",
+  "أصبحنا على فطرة الإسلام، وعلى كلمة الإخلاص، وعلى دين نبينا محمد ﷺ، وعلى ملة أبينا إبراهيم حنيفا مسلما",
+  "سبحان الله وبحمده عدد خلقه، ورضا نفسه، وزنة عرشه، ومداد كلماته",
+  "اللهم ما أصبح بي من نعمة أو بأحد من خلقك فمنك وحدك لا شريك لك، فلك الحمد ولك الشكر",
+  "اللهم إني أعوذ بك من الهم والحزن، والعجز والكسل، والجبن والبخل، وغلبة الدين وقهر الرجال",
+  "أعوذ بكلمات الله التامات من شر ما خلق",
+  "اللهم صل وسلم وبارك على نبينا محمد",
+  "اللهم أعني على ذكرك وشكرك وحسن عبادتك",
+  "اللهم إني أسألك الهدى والتقى والعفاف والغنى",
+  "يا مقلب القلوب ثبت قلبي على دينك",
+  "اللهم اغفر لي وارحمني واهدني وعافني وارزقني",
+  "اللهم أصلح لي ديني الذي هو عصمة أمري، وأصلح لي دنياي التي فيها معاشي، وأصلح لي آخرتي التي فيها معادي",
+  "اللهم إني أسألك الجنة وأعوذ بك من النار",
+  "اللهم إنك عفو تحب العفو فاعف عني",
+  "اللهم آت نفسي تقواها، وزكها أنت خير من زكاها، أنت وليها ومولاها",
+  "اللهم إني أسألك حبك، وحب من يحبك، والعمل الذي يبلغني حبك",
+  "اللهم اكفني بحلالك عن حرامك، وأغنني بفضلك عمن سواك",
+  "اللهم مصرف القلوب صرف قلوبنا على طاعتك",
+  "اللهم إني أعوذ بك من زوال نعمتك، وتحول عافيتك، وفجاءة نقمتك، وجميع سخطك",
+  "اللهم إني أسألك خير هذا اليوم: فتحه ونصره ونوره وبركته وهداه",
+  "سبحان الله وبحمده، سبحان الله العظيم",
+  "لا حول ولا قوة إلا بالله",
+  "اللهم أنت ربي لا إله إلا أنت، خلقتني وأنا عبدك، وأنا على عهدك ووعدك ما استطعت، أعوذ بك من شر ما صنعت، أبوء لك بنعمتك علي، وأبوء بذنبي فاغفر لي فإنه لا يغفر الذنوب إلا أنت",
+  "اللهم عالم الغيب والشهادة فاطر السماوات والأرض، رب كل شيء ومليكه، أشهد أن لا إله إلا أنت، أعوذ بك من شر نفسي ومن شر الشيطان وشركه",
+  "اللهم إني أعوذ بك من الكفر والفقر، وأعوذ بك من عذاب القبر، لا إله إلا أنت",
+  "أستغفر الله العظيم الذي لا إله إلا هو الحي القيوم وأتوب إليه",
+  "اللهم إنا نعوذ بك من أن نشرك بك شيئا نعلمه، ونستغفرك لما لا نعلمه",
+  "يا رب لك الحمد كما ينبغي لجلال وجهك ولعظيم سلطانك",
+  "لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير",
+  "سبحان الله، والحمد لله، ولا إله إلا الله، والله أكبر",
+  "اللهم إني أعوذ بك من علم لا ينفع، ومن قلب لا يخشع، ومن نفس لا تشبع، ومن دعوة لا يستجاب لها",
+  "اللهم إني أعوذ بك من شر ما عملت ومن شر ما لم أعمل",
+  "اللهم اهدني وسددني",
+  "اللهم إني أسألك الهدى والسداد",
+  "اللهم إني أسألك من الخير كله عاجله وآجله، ما علمت منه وما لم أعلم",
+  "اللهم إني ظلمت نفسي ظلما كثيرا ولا يغفر الذنوب إلا أنت، فاغفر لي مغفرة من عندك وارحمني إنك أنت الغفور الرحيم",
+  "اللهم رحمتك أرجو فلا تكلني إلى نفسي طرفة عين، وأصلح لي شأني كله، لا إله إلا أنت",
+  "اللهم اجعل في قلبي نورا، وفي بصري نورا، وفي سمعي نورا",
+  "اللهم إني أسألك فعل الخيرات، وترك المنكرات، وحب المساكين",
+  "اللهم إني أسألك الثبات في الأمر، والعزيمة على الرشد",
+  "اللهم ألهمني رشدي، وأعذني من شر نفسي",
+  "اللهم اغفر لي ذنبي كله، دقه وجله، وأوله وآخره، وعلانيته وسره",
+  "اللهم إني أعوذ بك من جهد البلاء، ودرك الشقاء، وسوء القضاء، وشماتة الأعداء",
+  "اللهم جنبني منكرات الأخلاق والأعمال والأهواء",
+  "اللهم اهدني لأحسن الأخلاق لا يهدي لأحسنها إلا أنت",
+  "اللهم قنعني بما رزقتني، وبارك لي فيه",
+  "اللهم انفعني بما علمتني، وعلمني ما ينفعني، وزدني علما",
+  "اللهم إني أعوذ بك من الفقر والقلة والذلة",
+  "اللهم حبب إلينا الإيمان وزينه في قلوبنا",
+  "اللهم أحسن عاقبتنا في الأمور كلها، وأجرنا من خزي الدنيا وعذاب الآخرة",
+  "اللهم إني أعوذ بك من البخل، وأعوذ بك من الجبن، وأعوذ بك أن أرد إلى أرذل العمر، وأعوذ بك من فتنة الدنيا وعذاب القبر",
+  "اللهم لك أسلمت، وبك آمنت، وعليك توكلت، وإليك أنبت",
+  "اللهم اقسم لنا من خشيتك ما تحول به بيننا وبين معاصيك",
+  "اللهم متعنا بأسماعنا وأبصارنا وقوتنا ما أحييتنا",
+  "لا إله إلا الله العظيم الحليم، لا إله إلا الله رب العرش العظيم، لا إله إلا الله رب السماوات ورب الأرض ورب العرش الكريم",
+  "سبحان الله وبحمده، أستغفر الله وأتوب إليه",
+  "اللهم صل على محمد وعلى آل محمد كما صليت على إبراهيم وعلى آل إبراهيم إنك حميد مجيد",
+  "اللهم أنت السلام ومنك السلام، تباركت يا ذا الجلال والإكرام",
+  "الحمد لله الذي أحيانا بعد ما أماتنا وإليه النشور",
+  "الحمد لله الذي عافاني في جسدي، ورد علي روحي، وأذن لي بذكره",
+  "اللهم لا سهل إلا ما جعلته سهلا، وأنت تجعل الحزن إذا شئت سهلا",
+  "اللهم أجرني من النار",
+  "سبحان الله العظيم وبحمده"
+];
+// ===============================
+
+const c=document.getElementById('c'),x=c.getContext('2d'),W=1080,H=1350,GOLD='#e6cd94';
+const st=document.getElementById('st');
+const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let photo=null,name=ls.get('name')||CONFIG.name,duaa='';
+const nm=document.getElementById('nm');nm.value=name;
+
+// ---- duaa library: shuffled, no repeats until all are used ----
+function allDuaas(){return LIBRARY.concat(JSON.parse(ls.get('myDuaas')||'[]'))}
+function shuffled(n){const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function queue(){
+  const all=allDuaas();let q=JSON.parse(ls.get('dq')||'null');
+  if(!q||q.n!==all.length){q={order:shuffled(all.length),pos:0,day,n:all.length}}
+  return {q,all};
+}
+function saveQ(q){ls.set('dq',JSON.stringify(q))}
+function todaysDuaa(){
+  const {q,all}=queue();
+  if(q.day!==day){q.pos++;q.day=day}
+  if(q.pos>=q.order.length){q.order=shuffled(all.length);q.pos=0}
+  saveQ(q);return all[q.order[q.pos]];
+}
+function nextDuaa(){
+  const {q,all}=queue();q.pos++;
+  if(q.pos>=q.order.length){q.order=shuffled(all.length);q.pos=0}
+  saveQ(q);return all[q.order[q.pos]];
+}
+function addDuaa(){
+  const t=prompt('اكتب الدعاء:');if(!t||!t.trim())return;
+  const mine=JSON.parse(ls.get('myDuaas')||'[]');mine.push(t.trim());ls.set('myDuaas',JSON.stringify(mine));
+  duaa=t.trim();st.textContent='تمت إضافة الدعاء إلى المكتبة';draw();
+}
+
+// ---- photos ----
+function loadImg(s){return new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s})}
+async function fetchPhotoUrl(){
+  const q=CONFIG.topics[Math.floor(Math.random()*CONFIG.topics.length)];
+  const r=await fetch('https://api.unsplash.com/photos/random?orientation=portrait&content_filter=high&query='+encodeURIComponent(q)+'&client_id='+CONFIG.unsplashKey);
+  if(!r.ok) throw new Error(r.status);
+  const j=await r.json();return j.urls.raw+'&w=1080&h=1350&fit=crop&q=85';
+}
+async function newOnlinePhoto(){
+  st.textContent='جاري تحميل صورة...';
+  try{const url=await fetchPhotoUrl();const i=await loadImg(url);
+    if(i){photo=i;ls.set('photo',JSON.stringify({day,url}));st.textContent=''}else st.textContent='تعذر تحميل الصورة';
+  }catch(e){st.textContent='تحقق من الاتصال بالإنترنت'}
+  draw();
+}
+async function todaysPhoto(){
+  const s=JSON.parse(ls.get('photo')||'null');
+  if(s&&s.day===day){photo=await loadImg(s.url);if(photo){draw();return}}
+  newOnlinePhoto();
+}
+
+// ---- drawing ----
+function lin(y0,y1,a,b){const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,y0,W,y1-y0)}
+function bg(){const g=x.createRadialGradient(W*.7,H*.3,50,W/2,H/2,H*.9);g.addColorStop(0,'#7a3b4f');g.addColorStop(.5,'#2f3f36');g.addColorStop(1,'#141c18');x.fillStyle=g;x.fillRect(0,0,W,H)}
+function cover(i){const s=Math.max(W/i.width,H/i.height),w=i.width*s,h=i.height*s;x.drawImage(i,(W-w)/2,(H-h)/2,w,h)}
+function wrap(t,m){const ws=t.split(' '),L=[];let l='';for(const w of ws){const s=l?l+' '+w:w;if(x.measureText(s).width>m&&l){L.push(l);l=w}else l=s}L.push(l);return L}
+
+async function draw(){
+  try{await Promise.all(['700 80px "Aref Ruqaa"','400 50px Amiri','400 30px Cairo','600 40px Cairo'].map(f=>document.fonts.load(f)))}catch(e){}
+  x.shadowBlur=0; photo?cover(photo):bg();
+  lin(0,520,'rgba(0,0,0,.55)','rgba(0,0,0,0)'); lin(H*.35,H,'rgba(0,0,0,0)','rgba(0,0,0,.85)');
+  x.direction='rtl';x.textAlign='center';
+  x.fillStyle='rgba(255,255,255,.9)';x.font='400 36px Cairo, sans-serif';
+  x.fillText(new Date().toLocaleDateString('ar-SA-u-ca-gregory',{weekday:'long',day:'numeric',month:'long'}),W/2,115);
+  x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=30;x.fillStyle='#fff';
+  x.font='700 165px "Aref Ruqaa", serif';x.fillText(CONFIG.greeting,W/2,300);x.shadowBlur=0;
+  // duaa, auto-sized
+  const nY=H-90,dY=nY-85;let size=56,L;
+  do{x.font='400 '+size+'px Amiri, serif';L=wrap(duaa,W-220);size-=4}while(L.length>5&&size>36);
+  const lh=(size+4)*1.65,y0=dY-70-(L.length-1)*lh;
+  x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=10;
+  L.forEach((l,i)=>x.fillText(l,W/2,y0+i*lh));x.shadowBlur=0;
+  // gold divider + name
+  x.strokeStyle=GOLD;x.lineWidth=2;x.beginPath();
+  x.moveTo(W/2-150,dY);x.lineTo(W/2-22,dY);x.moveTo(W/2+22,dY);x.lineTo(W/2+150,dY);x.stroke();
+  x.fillStyle=GOLD;x.beginPath();x.moveTo(W/2,dY-9);x.lineTo(W/2+9,dY);x.lineTo(W/2,dY+9);x.lineTo(W/2-9,dY);x.fill();
+  x.font='600 44px Cairo, sans-serif';x.fillText(name,W/2,nY);
+}
+
+// ---- buttons ----
+nm.oninput=()=>{name=nm.value||CONFIG.name;ls.set('name',name);draw()};
+document.getElementById('nd').onclick=()=>{duaa=nextDuaa();draw()};
+document.getElementById('ad').onclick=addDuaa;
+document.getElementById('np').onclick=newOnlinePhoto;
+document.getElementById('pk').onchange=async e=>{const f=e.target.files[0];if(!f)return;const i=await loadImg(URL.createObjectURL(f));if(i){photo=i;draw()}};
+document.getElementById('sh').onclick=()=>c.toBlob(async b=>{
+  const f=new File([b],'sabah-alkhair.jpg',{type:'image/jpeg'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=f.name;a.click()}
+},'image/jpeg',0.92);
+
+duaa=todaysDuaa(); draw(); todaysPhoto();
+</script>
+</body>
+</html>

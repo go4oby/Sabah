@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#141c18">
+<meta name="theme-color" content="#0e0f12">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Sabah</title>
 <link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#101512;--surface:#18201b;--surface-2:#1f2923;--line:rgba(230,205,148,.18);--gold:#e6cd94;--gold-ink:#141c18;--text:#f1ede4;--muted:#8f978f;--r:14px}
+:root{--bg:#0e0f12;--surface:#191b20;--surface-2:#22252b;--line:rgba(255,255,255,.10);--accent:#ffffff;--accent-ink:#0e0f12;--text:#f2f3f5;--muted:#8b8f98;--r:14px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));background:var(--bg);color:var(--text);font-family:Cairo,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh}
 .wrap{width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px}
@@ -17,20 +17,20 @@ canvas{display:block;width:100%;border-radius:18px;border:1px solid var(--line);
 #st{font-size:13px;color:var(--muted);text-align:center;min-height:20px;transition:opacity .2s}
 .field,textarea{width:100%;padding:13px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:16px;outline:none;transition:border-color .15s,background .15s}
 .field{text-align:center}
-.field:focus,textarea:focus{border-color:var(--gold);background:var(--surface-2)}
+.field:focus,textarea:focus{border-color:rgba(255,255,255,.45);background:var(--surface-2)}
 ::placeholder{color:var(--muted);opacity:1}
 textarea{min-height:120px;resize:vertical;text-align:right;line-height:1.8}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--gold);font:inherit;font-size:15px;font-weight:600;cursor:pointer;user-select:none;transition:transform .1s,background .15s,border-color .15s}
+.btn{-webkit-appearance:none;appearance:none;display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);color:var(--text);font:inherit;font-size:15px;font-weight:600;cursor:pointer;user-select:none;transition:transform .1s,background .15s,border-color .15s}
 .btn svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .btn:active{transform:scale(.97);background:var(--surface-2)}
-.btn:focus-visible,.btn:focus-within{outline:2px solid var(--gold);outline-offset:2px}
-.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--gold-ink);font-size:17px;min-height:56px}
-.btn.primary:active{background:#d8bd80}
-.btn.on{border-color:var(--gold);background:var(--surface-2)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:17px;min-height:56px}
+.btn.primary:active{background:#dcdde1}
+.btn.on{border-color:rgba(255,255,255,.45);background:var(--surface-2)}
 .sheet{display:none;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
 .sheet.open{display:flex}
-.sheet .t{color:var(--gold);font-size:15px;font-weight:600;text-align:center}
+.sheet .t{color:var(--text);font-size:15px;font-weight:600;text-align:center}
 .sheet .hint{color:var(--muted);font-size:12.5px;text-align:center;margin-top:-4px}
 .sheet textarea{background:var(--bg)}
 </style>
@@ -43,7 +43,8 @@ textarea{min-height:120px;resize:vertical;text-align:right;line-height:1.8}
 <button id="sh" class="btn primary"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>مشاركة</button>
 <div class="grid">
   <button id="np" class="btn"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg>صورة أخرى</button>
-  <label class="btn"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>من المعرض<input id="pk" type="file" accept="image/*" hidden></label>
+  <button id="gal" class="btn"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>من المعرض</button>
+  <input id="pk" type="file" accept="image/*" hidden>
   <button id="nd" class="btn"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>دعاء آخر</button>
   <button id="ad" class="btn"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>دعاء خاص</button>
 </div>
@@ -215,7 +216,7 @@ const EVENING = {
 };
 // ===============================
 
-const c=document.getElementById('c'),x=c.getContext('2d'),W=1080,H=1350,GOLD='#e6cd94';
+const c=document.getElementById('c'),x=c.getContext('2d'),W=1080,H=1350,ACCENT='rgba(255,255,255,.9)';
 const st=document.getElementById('st');
 const dayNow=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const day=dayNow();
@@ -286,7 +287,7 @@ async function todaysPhoto(){
 
 // ---- drawing ----
 function lin(y0,y1,a,b){const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,y0,W,y1-y0)}
-function bg(){const g=x.createRadialGradient(W*.7,H*.3,50,W/2,H/2,H*.9);g.addColorStop(0,'#7a3b4f');g.addColorStop(.5,'#2f3f36');g.addColorStop(1,'#141c18');x.fillStyle=g;x.fillRect(0,0,W,H)}
+function bg(){const g=x.createRadialGradient(W*.7,H*.3,50,W/2,H/2,H*.9);g.addColorStop(0,'#7a3b4f');g.addColorStop(.5,'#2a2d35');g.addColorStop(1,'#0e0f12');x.fillStyle=g;x.fillRect(0,0,W,H)}
 function cover(i){const s=Math.max(W/i.width,H/i.height),w=i.width*s,h=i.height*s;x.drawImage(i,(W-w)/2,(H-h)/2,w,h)}
 function wrap(t,m){const ws=t.split(' '),L=[];let l='';for(const w of ws){const s=l?l+' '+w:w;if(x.measureText(s).width>m&&l){L.push(l);l=w}else l=s}L.push(l);return L}
 
@@ -304,9 +305,9 @@ async function draw(){
   const lh=(size+4)*1.65,y0=dY-70-(L.length-1)*lh;
   x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=10;
   L.forEach((l,i)=>x.fillText(l,W/2,y0+i*lh));x.shadowBlur=0;
-  x.strokeStyle=GOLD;x.lineWidth=2;x.beginPath();
+  x.strokeStyle=ACCENT;x.lineWidth=2;x.beginPath();
   x.moveTo(W/2-150,dY);x.lineTo(W/2-22,dY);x.moveTo(W/2+22,dY);x.lineTo(W/2+150,dY);x.stroke();
-  x.fillStyle=GOLD;x.beginPath();x.moveTo(W/2,dY-9);x.lineTo(W/2+9,dY);x.lineTo(W/2,dY+9);x.lineTo(W/2-9,dY);x.fill();
+  x.fillStyle=ACCENT;x.beginPath();x.moveTo(W/2,dY-9);x.lineTo(W/2+9,dY);x.lineTo(W/2,dY+9);x.lineTo(W/2-9,dY);x.fill();
   x.font='600 44px Cairo, sans-serif';x.fillText(name,W/2,nY);
 }
 
@@ -314,6 +315,7 @@ async function draw(){
 nm.oninput=()=>{name=nm.value||CONFIG.name;ls.set('name',name);draw()};
 document.getElementById('nd').onclick=()=>{duaa=nextDuaa();draw()};
 document.getElementById('np').onclick=newOnlinePhoto;
+document.getElementById('gal').onclick=()=>document.getElementById('pk').click();
 document.getElementById('pk').onchange=async e=>{const f=e.target.files[0];if(!f)return;const i=await loadImg(URL.createObjectURL(f));if(i){photo=i;draw()}};
 document.getElementById('sh').onclick=()=>c.toBlob(async b=>{
   const f=new File([b],isEvening()?'masa-alkhair.jpg':'sabah-alkhair.jpg',{type:'image/jpeg'});

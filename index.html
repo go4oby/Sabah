@@ -49,7 +49,7 @@ textarea{min-height:120px;resize:vertical;text-align:right;line-height:1.8}
 <div class="wrap">
 <canvas id="c" width="1080" height="1350"></canvas>
 <div id="st"></div>
-<input id="nm" class="field" type="text" placeholder="اسمك" autocomplete="off">
+<input id="nm" class="field" type="text" placeholder="أدخل إسمك" maxlength="55" autocomplete="off">
 <button id="sh" class="btn primary"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>مشاركة</button>
 <div class="grid">
   <button id="np" class="btn"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5"/></svg>صورة أخرى</button>
@@ -232,7 +232,8 @@ const dayNow=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e
 const day=dayNow();
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let photo=null,name=ls.get('name'),duaa='';
-if(name===null||name==='أبو محمد')name=CONFIG.name; // old versions saved this placeholder when the field was cleared
+if(name===null||name==='أبو محمد')name=CONFIG.name;
+name=name.slice(0,55); // old versions saved this placeholder when the field was cleared
 const nm=document.getElementById('nm');nm.value=name;
 
 function isEvening(){return new Date().getHours()>=CONFIG.eveningFrom}
@@ -311,15 +312,18 @@ async function draw(){
   x.fillText(new Date().toLocaleDateString('ar-SA-u-ca-gregory',{weekday:'long',day:'numeric',month:'long'}),W/2,115);
   x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=30;x.fillStyle='#fff';
   x.font='700 165px "Aref Ruqaa", serif';x.fillText(isEvening()?CONFIG.greetingEvening:CONFIG.greetingMorning,W/2,300);x.shadowBlur=0;
-  const nY=H-90,dY=nY-85;let size=56,L;
+  const nm_=name.trim(),nY=H-90,dY=nm_?nY-85:nY+5;let size=56,L;
   do{x.font='400 '+size+'px Amiri, serif';L=wrap(shownDuaa(),W-220);size-=4}while(L.length>5&&size>36);
   const lh=(size+4)*1.65,y0=dY-70-(L.length-1)*lh;
   x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=10;
   L.forEach((l,i)=>x.fillText(l,W/2,y0+i*lh));x.shadowBlur=0;
-  x.strokeStyle=ACCENT;x.lineWidth=2;x.beginPath();
-  x.moveTo(W/2-150,dY);x.lineTo(W/2-22,dY);x.moveTo(W/2+22,dY);x.lineTo(W/2+150,dY);x.stroke();
-  x.fillStyle=ACCENT;x.beginPath();x.moveTo(W/2,dY-9);x.lineTo(W/2+9,dY);x.lineTo(W/2,dY+9);x.lineTo(W/2-9,dY);x.fill();
-  x.font='600 44px Cairo, sans-serif';if(name.trim())x.fillText(name.trim(),W/2,nY);
+  if(nm_){ // divider + name only when a name is entered
+    x.strokeStyle=ACCENT;x.lineWidth=2;x.beginPath();
+    x.moveTo(W/2-150,dY);x.lineTo(W/2-22,dY);x.moveTo(W/2+22,dY);x.lineTo(W/2+150,dY);x.stroke();
+    x.fillStyle=ACCENT;x.beginPath();x.moveTo(W/2,dY-9);x.lineTo(W/2+9,dY);x.lineTo(W/2,dY+9);x.lineTo(W/2-9,dY);x.fill();
+    let ns=44;do{x.font='600 '+ns+'px Cairo, sans-serif';ns-=2}while(x.measureText(nm_).width>W-120&&ns>24);
+    x.fillText(nm_,W/2,nY);
+  }
 }
 
 // ---- buttons ----

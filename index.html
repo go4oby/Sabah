@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#232021">
-<meta name="color-scheme" content="only light">
+<meta name="color-scheme" content="dark light">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Sabah</title>
 <link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:only light;--bg:#232021;--surface:#2e2b2c;--surface-2:#383536;--line:rgba(255,255,255,.08);--accent:#f6a93b;--accent-ink:#232021;--text:#e4e2e2;--muted:#8f8a8b;--r:14px}
+:root{color-scheme:dark light;--bg:#232021;--surface:#2e2b2c;--surface-2:#383536;--line:rgba(255,255,255,.08);--accent:#f6a93b;--accent-ink:#232021;--text:#e4e2e2;--muted:#8f8a8b;--r:14px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));background:var(--bg);color:var(--text);font-family:Cairo,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh}
 .wrap{width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px}
@@ -34,6 +34,8 @@ textarea{min-height:120px;resize:vertical;text-align:right;line-height:1.8}
 .sheet .t{color:var(--accent);font-size:15px;font-weight:600;text-align:center}
 .sheet .hint{color:var(--muted);font-size:12.5px;text-align:center;margin-top:-4px}
 .sheet textarea{background:var(--bg)}
+/* own dark theme (same colours) so Samsung Internet / Android won't auto-darken the page */
+@media (prefers-color-scheme:dark){:root{--bg:#232021;--surface:#2e2b2c;--surface-2:#383536;--line:rgba(255,255,255,.08);--accent:#f6a93b;--accent-ink:#232021;--text:#e4e2e2;--muted:#8f8a8b;--r:14px}}
 </style>
 </head>
 <body>

@@ -71,7 +71,7 @@ textarea{min-height:120px;resize:vertical;text-align:right;line-height:1.8}
 <script>
 // ========== EDIT HERE ==========
 const CONFIG = {
-  name: "أبو محمد",
+  name: "",          // default name (empty = no name on the image)
   greetingMorning: "صباح الخير",
   greetingEvening: "مساء الخير",
   eveningFrom: 12,   // AM (00:00–11:59) → صباح الخير, PM (12:00–23:59) → مساء الخير
@@ -231,7 +231,8 @@ const st=document.getElementById('st');
 const dayNow=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const day=dayNow();
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-let photo=null,name=ls.get('name')||CONFIG.name,duaa='';
+let photo=null,name=ls.get('name'),duaa='';
+if(name===null||name==='أبو محمد')name=CONFIG.name; // old versions saved this placeholder when the field was cleared
 const nm=document.getElementById('nm');nm.value=name;
 
 function isEvening(){return new Date().getHours()>=CONFIG.eveningFrom}
@@ -318,11 +319,11 @@ async function draw(){
   x.strokeStyle=ACCENT;x.lineWidth=2;x.beginPath();
   x.moveTo(W/2-150,dY);x.lineTo(W/2-22,dY);x.moveTo(W/2+22,dY);x.lineTo(W/2+150,dY);x.stroke();
   x.fillStyle=ACCENT;x.beginPath();x.moveTo(W/2,dY-9);x.lineTo(W/2+9,dY);x.lineTo(W/2,dY+9);x.lineTo(W/2-9,dY);x.fill();
-  x.font='600 44px Cairo, sans-serif';x.fillText(name,W/2,nY);
+  x.font='600 44px Cairo, sans-serif';if(name.trim())x.fillText(name.trim(),W/2,nY);
 }
 
 // ---- buttons ----
-nm.oninput=()=>{name=nm.value||CONFIG.name;ls.set('name',name);draw()};
+nm.oninput=()=>{name=nm.value;ls.set('name',name);draw()};
 document.getElementById('nd').onclick=()=>{duaa=nextDuaa();draw()};
 document.getElementById('np').onclick=newOnlinePhoto;
 document.getElementById('gal').onclick=()=>document.getElementById('pk').click();

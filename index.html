@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0e0f12">
+<meta name="theme-color" content="#232021">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Sabah</title>
 <link rel="manifest" href="manifest.json">
 <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0e0f12;--surface:#191b20;--surface-2:#22252b;--line:rgba(255,255,255,.10);--accent:#ffffff;--accent-ink:#0e0f12;--text:#f2f3f5;--muted:#8b8f98;--r:14px}
+:root{--bg:#232021;--surface:#2e2b2c;--surface-2:#383536;--line:rgba(255,255,255,.08);--accent:#f6a93b;--accent-ink:#232021;--text:#e4e2e2;--muted:#8f8a8b;--r:14px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));background:var(--bg);color:var(--text);font-family:Cairo,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh}
 .wrap{width:100%;max-width:440px;display:flex;flex-direction:column;gap:12px}
@@ -17,7 +17,7 @@ canvas{display:block;width:100%;border-radius:18px;border:1px solid var(--line);
 #st{font-size:13px;color:var(--muted);text-align:center;min-height:20px;transition:opacity .2s}
 .field,textarea{width:100%;padding:13px 14px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:16px;outline:none;transition:border-color .15s,background .15s}
 .field{text-align:center}
-.field:focus,textarea:focus{border-color:rgba(255,255,255,.45);background:var(--surface-2)}
+.field:focus,textarea:focus{border-color:var(--accent);background:var(--surface-2)}
 ::placeholder{color:var(--muted);opacity:1}
 textarea{min-height:120px;resize:vertical;text-align:right;line-height:1.8}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -26,11 +26,11 @@ textarea{min-height:120px;resize:vertical;text-align:right;line-height:1.8}
 .btn:active{transform:scale(.97);background:var(--surface-2)}
 .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:17px;min-height:56px}
-.btn.primary:active{background:#dcdde1}
-.btn.on{border-color:rgba(255,255,255,.45);background:var(--surface-2)}
+.btn.primary:active{background:#e0952c}
+.btn.on{color:var(--accent);border-color:var(--accent);background:var(--surface-2)}
 .sheet{display:none;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
 .sheet.open{display:flex}
-.sheet .t{color:var(--text);font-size:15px;font-weight:600;text-align:center}
+.sheet .t{color:var(--accent);font-size:15px;font-weight:600;text-align:center}
 .sheet .hint{color:var(--muted);font-size:12.5px;text-align:center;margin-top:-4px}
 .sheet textarea{background:var(--bg)}
 </style>
@@ -216,7 +216,7 @@ const EVENING = {
 };
 // ===============================
 
-const c=document.getElementById('c'),x=c.getContext('2d'),W=1080,H=1350,ACCENT='rgba(255,255,255,.9)';
+const c=document.getElementById('c'),x=c.getContext('2d'),W=1080,H=1350,ACCENT='#f6a93b';
 const st=document.getElementById('st');
 const dayNow=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const day=dayNow();
@@ -287,7 +287,7 @@ async function todaysPhoto(){
 
 // ---- drawing ----
 function lin(y0,y1,a,b){const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,y0,W,y1-y0)}
-function bg(){const g=x.createRadialGradient(W*.7,H*.3,50,W/2,H/2,H*.9);g.addColorStop(0,'#7a3b4f');g.addColorStop(.5,'#2a2d35');g.addColorStop(1,'#0e0f12');x.fillStyle=g;x.fillRect(0,0,W,H)}
+function bg(){const g=x.createRadialGradient(W*.7,H*.3,50,W/2,H/2,H*.9);g.addColorStop(0,'#7a3b4f');g.addColorStop(.5,'#3a3536');g.addColorStop(1,'#232021');x.fillStyle=g;x.fillRect(0,0,W,H)}
 function cover(i){const s=Math.max(W/i.width,H/i.height),w=i.width*s,h=i.height*s;x.drawImage(i,(W-w)/2,(H-h)/2,w,h)}
 function wrap(t,m){const ws=t.split(' '),L=[];let l='';for(const w of ws){const s=l?l+' '+w:w;if(x.measureText(s).width>m&&l){L.push(l);l=w}else l=s}L.push(l);return L}
 

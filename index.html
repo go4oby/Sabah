@@ -226,7 +226,8 @@ const EVENING = {
 };
 // ===============================
 
-const c=document.getElementById('c'),x=c.getContext('2d'),W=1080,H=1350,ACCENT='#f6a93b';
+const c=document.getElementById('c'),x=c.getContext('2d'),W=1080,H=1350,DEFAULT_ACCENT='#f6a93b';
+let ACCENT=DEFAULT_ACCENT,accentFor=null;
 const st=document.getElementById('st');
 const dayNow=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
 const day=dayNow();
@@ -300,11 +301,38 @@ async function todaysPhoto(){
 // ---- drawing ----
 function lin(y0,y1,a,b){const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,y0,W,y1-y0)}
 function bg(){const g=x.createRadialGradient(W*.7,H*.3,50,W/2,H/2,H*.9);g.addColorStop(0,'#7a3b4f');g.addColorStop(.5,'#3a3536');g.addColorStop(1,'#232021');x.fillStyle=g;x.fillRect(0,0,W,H)}
+// ---- accent colour for the name + divider, picked from the photo ----
+// Finds the photo's most vivid colour (e.g. the roses, not the grey/green background)
+// and lightens it so it stays readable on the dark bottom of the image.
+function pickAccent(img){
+  try{
+    const w=48,h=60,cv=document.createElement('canvas');cv.width=w;cv.height=h;
+    const g=cv.getContext('2d');g.drawImage(img,0,0,w,h);
+    const d=g.getImageData(0,0,w,h).data,bins=new Float64Array(24),sx=new Float64Array(24),sy=new Float64Array(24),ss=new Float64Array(24);
+    let total=0;
+    for(let i=0;i<d.length;i+=4){
+      const r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),l=(mx+mn)/2,c=mx-mn;
+      if(c<.08)continue;
+      const sat=c/(1-Math.abs(2*l-1));
+      let hu=mx===r?((gg-b)/c)%6:mx===gg?(b-r)/c+2:(r-gg)/c+4;hu=(hu*60+360)%360;
+      const wt=sat*sat*(1-Math.abs(l-.5)*1.6);if(wt<=0)continue;
+      const k=Math.floor(hu/15)%24;bins[k]+=wt;sx[k]+=Math.cos(hu*Math.PI/180)*wt;sy[k]+=Math.sin(hu*Math.PI/180)*wt;ss[k]+=sat*wt;total+=wt;
+    }
+    if(total<3)return DEFAULT_ACCENT;                 // photo has almost no colour → keep the app orange
+    // strongest hue band (each 15° band plus its neighbours)
+    let best=0,bs=-1;for(let k=0;k<24;k++){const v=bins[(k+23)%24]+bins[k]+bins[(k+1)%24];if(v>bs){bs=v;best=k}}
+    let X=0,Y=0,S=0,B=0;for(const k of [(best+23)%24,best,(best+1)%24]){X+=sx[k];Y+=sy[k];S+=ss[k];B+=bins[k]}
+    const hue=(Math.atan2(Y,X)*180/Math.PI+360)%360;
+    const sat=Math.min(85,Math.max(55,S/B*100));
+    return 'hsl('+hue.toFixed(0)+','+sat.toFixed(0)+'%,72%)';
+  }catch(e){return DEFAULT_ACCENT}                   // image can't be read → keep the app orange
+}
 function cover(i){const s=Math.max(W/i.width,H/i.height),w=i.width*s,h=i.height*s;x.drawImage(i,(W-w)/2,(H-h)/2,w,h)}
 function wrap(t,m){const ws=t.split(' '),L=[];let l='';for(const w of ws){const s=l?l+' '+w:w;if(x.measureText(s).width>m&&l){L.push(l);l=w}else l=s}L.push(l);return L}
 
 async function draw(){
   try{await Promise.all(['700 80px "Aref Ruqaa"','400 50px Amiri','400 30px Cairo','600 40px Cairo'].map(f=>document.fonts.load(f)))}catch(e){}
+  if(accentFor!==photo){ACCENT=photo?pickAccent(photo):DEFAULT_ACCENT;accentFor=photo}
   x.shadowBlur=0; photo?cover(photo):bg();
   lin(0,520,'rgba(0,0,0,.55)','rgba(0,0,0,0)'); lin(H*.35,H,'rgba(0,0,0,0)','rgba(0,0,0,.85)');
   x.direction='rtl';x.textAlign='center';

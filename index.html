@@ -148,6 +148,7 @@ textarea{min-height:120px;resize:vertical;text-align:right;line-height:1.8}
 const CONFIG = {
   name: "",          // default name (empty = no name on the image)
   greetingMorning: "صباح الخير",
+  fridayLine: "جمعة مباركة",   // shown under the greeting on Fridays only
   greetingEvening: "مساء الخير",
   eveningFrom: 12,   // AM (00:00–11:59) → صباح الخير, PM (12:00–23:59) → مساء الخير
   unsplashKey: "LU83fgKb-WLj_IN7qTvUfofn_-TBlhiYgM7k7eKszsM",
@@ -409,12 +410,14 @@ async function draw(){
   try{await Promise.all(['700 80px "Aref Ruqaa"','400 50px Amiri','400 30px Cairo','600 40px Cairo'].map(f=>document.fonts.load(f,'صباح الخير 0123')))}catch(e){}
   if(accentFor!==photo){ACCENT=photo?pickAccent(photo):DEFAULT_ACCENT;accentFor=photo}
   x.shadowBlur=0; photo?cover(photo):bg();
-  lin(0,520,'rgba(0,0,0,.55)','rgba(0,0,0,0)'); lin(H*.35,H,'rgba(0,0,0,0)','rgba(0,0,0,.85)');
+  lin(0,new Date().getDay()===5?620:520,'rgba(0,0,0,.55)','rgba(0,0,0,0)'); lin(H*.35,H,'rgba(0,0,0,0)','rgba(0,0,0,.85)');
   x.direction='rtl';x.textAlign='center';
   x.fillStyle='rgba(255,255,255,.9)';x.font='400 36px Cairo, sans-serif';
   x.fillText(new Date().toLocaleDateString('ar-SA-u-ca-gregory',{weekday:'long',day:'numeric',month:'long'}),W/2,115);
   x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=30;x.fillStyle='#fff';
-  x.font='700 165px "Aref Ruqaa", serif';x.fillText(isEvening()?CONFIG.greetingEvening:CONFIG.greetingMorning,W/2,300);x.shadowBlur=0;
+  x.font='700 165px "Aref Ruqaa", serif';x.fillText(isEvening()?CONFIG.greetingEvening:CONFIG.greetingMorning,W/2,300);
+  if(new Date().getDay()===5){x.font='700 84px "Aref Ruqaa", serif';x.fillText(CONFIG.fridayLine,W/2,450)}
+  x.shadowBlur=0;
   const nm_=name.trim(),nY=H-90,dY=nm_?nY-85:nY+5;let size=56,L;
   do{x.font='400 '+size+'px Amiri, serif';L=wrap(shownDuaa(),W-220);size-=4}while(L.length>5&&size>36);
   const lh=(size+4)*1.65,y0=dY-70-(L.length-1)*lh;

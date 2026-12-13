@@ -1,0 +1,64 @@
+# Makes today's Sabah picture every morning and publishes it to the "daily" branch:
+#   https://raw.githubusercontent.com/go4oby/Sabah/daily/today.jpg
+#   https://raw.githubusercontent.com/go4oby/Sabah/daily/date.txt   (YYYY-MM-DD, Riyadh time)
+# Tasker on the phone downloads it and sends it to the WhatsApp broadcast list.
+# This does not change the app: it only reads index.html and writes to the separate "daily" branch.
+name: Daily picture
+
+on:
+  schedule:
+    - cron: '47 2 * * *'   # 05:47 Riyadh
+    - cron: '7 4 * * *'    # 07:07 Riyadh – backup, only runs if today's picture is missing
+  workflow_dispatch: {}    # "Run workflow" button for a manual run
+
+permissions:
+  contents: write
+
+concurrency: daily-picture
+
+env:
+  SABAH_NAME: 'جهاد فريد عواد'
+  SABAH_TZ: 'Asia/Riyadh'
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Skip if today's picture already exists (backup run)
+        id: check
+        run: |
+          today=$(TZ="$SABAH_TZ" date +%F)
+          have=$(curl -sf "https://raw.githubusercontent.com/${{ github.repository }}/daily/date.txt" || true)
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(echo $have)" = "$today" ]; then
+            echo "Already made for $today"; echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.check.outputs.skip != 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.skip != 'true'
+        with:
+          node-version: 22
+
+      - name: Install headless browser
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+
+      - name: Render today's picture
+        if: steps.check.outputs.skip != 'true'
+        run: OUT_DIR=out node tools/render-daily.js
+
+      - name: Publish to the "daily" branch
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          cd out
+          git init -q -b daily
+          git config user.name "sabah-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add today.jpg date.txt
+          git commit -qm "Picture for $(cat date.txt)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" daily

@@ -7,17 +7,22 @@ name: Daily picture
 
 on:
   schedule:
-    # GitHub sometimes delays or drops scheduled runs, so there are several tries.
-    # Only the first one that runs makes the picture; the rest see it's done and stop.
-    - cron: '47 2 * * *'   # 05:47 Riyadh
-    - cron: '17 3 * * *'   # 06:17 Riyadh – backup
-    - cron: '43 3 * * *'   # 06:43 Riyadh – backup
-    - cron: '7 4 * * *'    # 07:07 Riyadh – backup
-    - cron: '37 4 * * *'   # 07:37 Riyadh – backup
-    - cron: '13 5 * * *'   # 08:13 Riyadh – backup
-    - cron: '43 5 * * *'   # 08:43 Riyadh – backup
-    - cron: '23 6 * * *'   # 09:23 Riyadh – backup
-    - cron: '23 7 * * *'   # 10:23 Riyadh – backup
+    # GitHub often starts scheduled runs hours late, so the picture for tomorrow morning is
+    # made from noon today onwards: even a very late run is ready before you wake up.
+    # Only the first run that starts makes the picture; the rest see it's done and stop.
+    - cron: '17 9 * * *'   # 12:17 Riyadh
+    - cron: '47 10 * * *'  # 13:47
+    - cron: '17 12 * * *'  # 15:17
+    - cron: '47 13 * * *'  # 16:47
+    - cron: '17 15 * * *'  # 18:17
+    - cron: '47 16 * * *'  # 19:47
+    - cron: '17 18 * * *'  # 21:17
+    - cron: '47 19 * * *'  # 22:47
+    - cron: '17 21 * * *'  # 00:17
+    - cron: '47 22 * * *'  # 01:47
+    - cron: '17 0 * * *'   # 03:17
+    - cron: '47 1 * * *'   # 04:47
+    - cron: '47 2 * * *'   # 05:47
   workflow_dispatch: {}    # "Run workflow" button for a manual run
 
 permissions:
@@ -34,10 +39,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Skip if today's picture already exists (backup run)
+      - name: Pick the date, skip if its picture already exists
         id: check
         run: |
-          today=$(TZ="$SABAH_TZ" date +%F)
+          # before noon: this morning's picture; from noon: tomorrow morning's
+          if [ "$(TZ="$SABAH_TZ" date +%-H)" -ge 12 ]; then today=$(TZ="$SABAH_TZ" date -d tomorrow +%F); else today=$(TZ="$SABAH_TZ" date +%F); fi
+          echo "date=$today" >> "$GITHUB_OUTPUT"
           have=$(curl -sf "https://raw.githubusercontent.com/${{ github.repository }}/daily/date.txt?t=$(date +%s)" || true)
           if [ "${{ github.event_name }}" = "schedule" ] && [ "$(echo $have)" = "$today" ]; then
             echo "Already made for $today"; echo "skip=true" >> "$GITHUB_OUTPUT"
@@ -59,7 +66,7 @@ jobs:
 
       - name: Render today's picture
         if: steps.check.outputs.skip != 'true'
-        run: OUT_DIR=out node tools/render-daily.js
+        run: OUT_DIR=out SABAH_DATE=${{ steps.check.outputs.date }} node tools/render-daily.js
 
       - name: Publish to the "daily" branch
         if: steps.check.outputs.skip != 'true'

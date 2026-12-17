@@ -1,4 +1,4 @@
-// Renders today's Sabah picture without touching the app.
+// Renders the morning Sabah picture without touching the app.
 // It opens the real index.html in a headless browser (so the design is always identical),
 // waits for the day's photo, and saves the canvas as out/today.jpg + out/date.txt.
 // Used by .github/workflows/daily-picture.yml — the app itself never runs this.
@@ -9,6 +9,8 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT = path.resolve(process.env.OUT_DIR || path.join(ROOT, 'out'));
 const NAME = process.env.SABAH_NAME || '';
 const TZ = process.env.SABAH_TZ || 'Asia/Riyadh';
+// Which morning to make the picture for (YYYY-MM-DD). The workflow passes it; after noon it is tomorrow.
+const DATE = process.env.SABAH_DATE || '';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2', '.css': 'text/css' };
 
 // tiny static server for the repo (fonts and the page load exactly as on GitHub Pages)
@@ -24,6 +26,11 @@ const server = http.createServer((req, res) => {
   const url = `http://127.0.0.1:${server.address().port}/index.html`;
   const browser = await chromium.launch();
   const page = await (await browser.newContext({ timezoneId: TZ, locale: 'ar' })).newPage();
+  if (DATE) {
+    // pretend it is 7 AM on that day, so greeting, Friday line and duaa match that morning
+    const off = new Intl.DateTimeFormat('en', { timeZone: TZ, timeZoneName: 'longOffset' }).formatToParts(new Date(DATE + 'T12:00:00Z')).find(p => p.type === 'timeZoneName').value.replace('GMT', '') || '+00:00';
+    await page.clock.setFixedTime(new Date(`${DATE}T07:00:00${off}`));
+  }
   page.on('pageerror', e => console.log('page error:', e.message));
 
   // set the name before the app starts, the same way the app stores it

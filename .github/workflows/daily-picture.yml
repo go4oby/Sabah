@@ -1,6 +1,7 @@
 # Makes today's Sabah picture every morning and publishes it to the "daily" branch:
 #   https://raw.githubusercontent.com/go4oby/Sabah/daily/today.jpg
 #   https://raw.githubusercontent.com/go4oby/Sabah/daily/date.txt   (YYYY-MM-DD, Riyadh time)
+#   https://raw.githubusercontent.com/go4oby/Sabah/daily/YYYY-MM-DD-AM.jpg  (صباح) and -PM.jpg (مساء)
 # Tasker on the phone downloads it and sends it to the WhatsApp broadcast list.
 # This does not change the app: it only reads index.html and writes to the separate "daily" branch.
 name: Daily picture
@@ -23,7 +24,11 @@ on:
     - cron: '17 0 * * *'   # 03:17
     - cron: '47 1 * * *'   # 04:47
     - cron: '47 2 * * *'   # 05:47
-  workflow_dispatch: {}    # "Run workflow" button for a manual run
+  workflow_dispatch:       # "Run workflow" button for a manual run
+    inputs:
+      date:
+        description: 'Day to make the pictures for (YYYY-MM-DD). Empty = automatic.'
+        required: false
 
 permissions:
   contents: write
@@ -44,9 +49,9 @@ jobs:
         run: |
           # before noon: this morning's picture; from noon: tomorrow morning's
           if [ "$(TZ="$SABAH_TZ" date +%-H)" -ge 12 ]; then today=$(TZ="$SABAH_TZ" date -d tomorrow +%F); else today=$(TZ="$SABAH_TZ" date +%F); fi
+          if [ -n "${{ github.event.inputs.date }}" ]; then today="${{ github.event.inputs.date }}"; fi
           echo "date=$today" >> "$GITHUB_OUTPUT"
-          have=$(curl -sf "https://raw.githubusercontent.com/${{ github.repository }}/daily/date.txt?t=$(date +%s)" || true)
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(echo $have)" = "$today" ]; then
+          if [ "${{ github.event_name }}" = "schedule" ] && curl -sfI "https://raw.githubusercontent.com/${{ github.repository }}/daily/$today-PM.jpg?t=$(date +%s)" >/dev/null; then
             echo "Already made for $today"; echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -64,7 +69,19 @@ jobs:
           npm install --no-save --no-package-lock playwright
           npx playwright install --with-deps chromium
 
-      - name: Render today's picture
+      - name: Keep the last few days' pictures
+        if: steps.check.outputs.skip != 'true'
+        run: |
+          mkdir -p out
+          if git clone -q --depth 1 -b daily "https://github.com/${{ github.repository }}.git" prev; then
+            keep=$(TZ="$SABAH_TZ" date -d '2 days ago' +%F)
+            for f in prev/20*-AM.jpg prev/20*-PM.jpg; do
+              [ -e "$f" ] || continue
+              n=$(basename "$f"); [ "${n:0:10}" \< "$keep" ] || cp "$f" out/
+            done
+          fi
+
+      - name: Render the pictures (صباح + مساء)
         if: steps.check.outputs.skip != 'true'
         run: OUT_DIR=out SABAH_DATE=${{ steps.check.outputs.date }} node tools/render-daily.js
 
@@ -75,6 +92,6 @@ jobs:
           git init -q -b daily
           git config user.name "sabah-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add today.jpg date.txt
+          git add -A
           git commit -qm "Picture for $(cat date.txt)"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" daily
